@@ -1,0 +1,5 @@
+# Exclude non-distribution files from archive exports
+/.github export-ignore
+/tests export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
