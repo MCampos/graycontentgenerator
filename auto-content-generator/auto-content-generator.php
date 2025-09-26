@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: GrayAutoContent
-Plugin URI: https://github.com/your-org/auto-content-generator
+Plugin URI: https://github.com/MCampos/graycontentgenerator
 Description: Generate long-form SEO articles using Google Gemini and Pexels images, and post them to WordPress. Includes admin settings and on-demand generation.
 Version: 1.0.2
 Author: Matt Campos
