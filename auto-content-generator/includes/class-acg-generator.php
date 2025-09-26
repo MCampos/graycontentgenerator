@@ -124,6 +124,7 @@ EOD;
 
     public function search_pexels_image( string $query ) : ?array {
         if ( empty( $this->pexels_api_key ) ) {
+            Plugin::add_error( 'Pexels', __( 'No Pexels API key configured; skipping featured image.', 'auto-content-generator' ) );
             return null;
         }
         $url      = 'https://api.pexels.com/v1/search?per_page=1&query=' . rawurlencode( $query );
@@ -132,10 +133,20 @@ EOD;
             'timeout' => 30,
         ] );
         if ( is_wp_error( $response ) ) {
-            error_log( 'ACG Pexels error: ' . $response->get_error_message() );
+            $msg = 'ACG Pexels error: ' . $response->get_error_message();
+            error_log( $msg );
+            Plugin::add_error( 'Pexels', $msg );
             return null;
         }
-        $data = json_decode( wp_remote_retrieve_body( $response ), true );
+        $code = wp_remote_retrieve_response_code( $response );
+        $body = wp_remote_retrieve_body( $response );
+        if ( $code < 200 || $code >= 300 ) {
+            $msg = 'ACG Pexels HTTP ' . $code . ': ' . substr( (string) $body, 0, 200 );
+            error_log( $msg );
+            Plugin::add_error( 'Pexels', $msg );
+            return null;
+        }
+        $data = json_decode( $body, true );
         if ( isset( $data['photos'][0]['src']['large'] ) ) {
             return [
                 'photog_url' => $data['photos'][0]['photographer_url'] ?? '',
@@ -144,6 +155,7 @@ EOD;
                 'landscape'  => $data['photos'][0]['src']['landscape'] ?? '',
             ];
         }
+        Plugin::add_error( 'Pexels', sprintf( __( 'No image results for query: %s', 'auto-content-generator' ), $query ) );
         return null;
     }
 }

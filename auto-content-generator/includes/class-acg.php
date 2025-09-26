@@ -7,6 +7,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Plugin {
     private static $instance = null;
+    /**
+     * Collect stage-specific errors to surface in admin notices.
+     */
+    public static function add_error( string $stage, string $message ) : void {
+        $errors   = get_transient( 'acg_last_errors' );
+        if ( ! is_array( $errors ) ) {
+            $errors = [];
+        }
+        $errors[] = [ 'stage' => $stage, 'message' => $message ];
+        set_transient( 'acg_last_errors', $errors, 300 );
+    }
 
     public static function instance() : self {
         if ( null === self::$instance ) {
@@ -55,7 +66,7 @@ class Plugin {
 
         if ( empty( $gemini_key ) ) {
             error_log( 'ACG: Missing Gemini API key' );
-            set_transient( 'acg_last_error', __( 'Missing Gemini API key. Add it in Settings and try again.', 'auto-content-generator' ), 60 );
+            self::add_error( 'Gemini', __( 'Missing Gemini API key. Add it in Settings and try again.', 'auto-content-generator' ) );
             return false;
         }
 
@@ -72,6 +83,19 @@ class Plugin {
             $topics = [ $custom_topic ];
         } else {
             $topics = Trends::get_trending_topics();
+            if ( empty( $topics ) ) {
+                // Fallback topics if Google Trends returns empty
+                $topics = [
+                    __( 'Artificial intelligence', 'auto-content-generator' ),
+                    __( 'Technology innovation', 'auto-content-generator' ),
+                    __( 'Digital marketing', 'auto-content-generator' ),
+                    __( 'Home energy efficiency', 'auto-content-generator' ),
+                    __( 'Mental health', 'auto-content-generator' ),
+                    __( 'Small business finance', 'auto-content-generator' ),
+                ];
+                // Non-fatal notice for visibility
+                self::add_error( 'Trends', __( 'Google Trends returned no topics; using fallback topics.', 'auto-content-generator' ) );
+            }
         }
 
         $generator      = new Generator( $gemini_key, $pexels_key );
@@ -79,9 +103,9 @@ class Plugin {
 
         if ( ! $initialArticle || empty( $initialArticle['article'] ) ) {
             if ( empty( $topics ) ) {
-                set_transient( 'acg_last_error', __( 'No topics available (Google Trends empty) and no custom topic provided.', 'auto-content-generator' ), 60 );
+                self::add_error( 'Trends', __( 'No topics available (Google Trends empty) and no custom topic provided.', 'auto-content-generator' ) );
             } else {
-                set_transient( 'acg_last_error', __( 'Gemini failed to generate the initial article. Check your API key, quota, or logs.', 'auto-content-generator' ), 60 );
+                self::add_error( 'Gemini', __( 'Failed to generate the initial article. Check your API key, quota, or logs.', 'auto-content-generator' ) );
             }
             return false;
         }

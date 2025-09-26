@@ -196,10 +196,20 @@ class Admin {
             if ( $ok ) {
                 echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Article generated successfully.', 'auto-content-generator' ) . '</p></div>';
             } else {
-                $detail = get_transient( 'acg_last_error' );
-                if ( $detail ) {
+                $errors = get_transient( 'acg_last_errors' );
+                $single = get_transient( 'acg_last_error' );
+                if ( is_array( $errors ) && ! empty( $errors ) ) {
+                    delete_transient( 'acg_last_errors' );
+                    echo '<div class="notice notice-error is-dismissible"><p><strong>' . esc_html__( 'Failed to generate article. Details:', 'auto-content-generator' ) . '</strong></p><ul>';
+                    foreach ( $errors as $err ) {
+                        $stage = isset( $err['stage'] ) ? $err['stage'] : 'General';
+                        $msg   = isset( $err['message'] ) ? $err['message'] : '';
+                        echo '<li>[' . esc_html( $stage ) . '] ' . esc_html( $msg ) . '</li>';
+                    }
+                    echo '</ul></div>';
+                } elseif ( $single ) {
                     delete_transient( 'acg_last_error' );
-                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . ' ' . esc_html( $detail ) . '</p></div>';
+                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . ' ' . esc_html( $single ) . '</p></div>';
                 } else {
                     echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . '</p></div>';
                 }
