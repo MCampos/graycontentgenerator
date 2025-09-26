@@ -80,14 +80,25 @@ EOD;
         ] );
 
         if ( is_wp_error( $response ) ) {
-            error_log( 'ACG Gemini error: ' . $response->get_error_message() );
+            $msg = 'ACG Gemini error: ' . $response->get_error_message();
+            error_log( $msg );
+            set_transient( 'acg_last_error', $msg, 60 );
             return null;
         }
 
+        $code = wp_remote_retrieve_response_code( $response );
         $body = wp_remote_retrieve_body( $response );
+        if ( $code < 200 || $code >= 300 ) {
+            $msg = 'ACG Gemini HTTP ' . $code . ': ' . substr( (string) $body, 0, 300 );
+            error_log( $msg );
+            set_transient( 'acg_last_error', $msg, 60 );
+            return null;
+        }
         $json = json_decode( $body, true );
         if ( ! isset( $json['candidates'][0]['content']['parts'][0]['text'] ) ) {
-            error_log( 'ACG Gemini unexpected response: ' . substr( $body, 0, 300 ) );
+            $msg = 'ACG Gemini unexpected response: ' . substr( (string) $body, 0, 300 );
+            error_log( $msg );
+            set_transient( 'acg_last_error', $msg, 60 );
             return null;
         }
 

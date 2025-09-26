@@ -196,7 +196,13 @@ class Admin {
             if ( $ok ) {
                 echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Article generated successfully.', 'auto-content-generator' ) . '</p></div>';
             } else {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . '</p></div>';
+                $detail = get_transient( 'acg_last_error' );
+                if ( $detail ) {
+                    delete_transient( 'acg_last_error' );
+                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . ' ' . esc_html( $detail ) . '</p></div>';
+                } else {
+                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to generate article. Check logs and settings.', 'auto-content-generator' ) . '</p></div>';
+                }
             }
         }
     }

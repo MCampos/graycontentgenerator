@@ -55,6 +55,7 @@ class Plugin {
 
         if ( empty( $gemini_key ) ) {
             error_log( 'ACG: Missing Gemini API key' );
+            set_transient( 'acg_last_error', __( 'Missing Gemini API key. Add it in Settings and try again.', 'auto-content-generator' ), 60 );
             return false;
         }
 
@@ -77,6 +78,11 @@ class Plugin {
         $initialArticle = $generator->generate_article_gemini( $category_name, $topics );
 
         if ( ! $initialArticle || empty( $initialArticle['article'] ) ) {
+            if ( empty( $topics ) ) {
+                set_transient( 'acg_last_error', __( 'No topics available (Google Trends empty) and no custom topic provided.', 'auto-content-generator' ), 60 );
+            } else {
+                set_transient( 'acg_last_error', __( 'Gemini failed to generate the initial article. Check your API key, quota, or logs.', 'auto-content-generator' ), 60 );
+            }
             return false;
         }
 
