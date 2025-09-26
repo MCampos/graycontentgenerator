@@ -4,17 +4,34 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag name (e.g., v1.0.1)'
+        required: true
+        type: string
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Compute tag name
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "TAG=${{ github.event.inputs.tag_name }}" >> $GITHUB_OUTPUT
+          else
+            echo "TAG=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
+
       - name: Set up zip file name
         id: vars
-        run: echo "ZIP_NAME=auto-content-generator-${GITHUB_REF_NAME}.zip" >> $GITHUB_OUTPUT
+        run: echo "ZIP_NAME=auto-content-generator-${{ steps.tag.outputs.TAG }}.zip" >> $GITHUB_OUTPUT
 
       - name: Build zip
         run: |
@@ -22,23 +39,14 @@ jobs:
           zip -r "${{ steps.vars.outputs.ZIP_NAME }}" auto-content-generator \
             -x "**/.git*" "**/.github/**" "**/node_modules/**" "**/tests/**"
 
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Create GitHub Release and Upload Asset
+        uses: softprops/action-gh-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.ref_name }}
-          release_name: Auto Content Generator ${{ github.ref_name }}
+          tag_name: ${{ steps.tag.outputs.TAG }}
+          name: GrayAutoContent ${{ steps.tag.outputs.TAG }}
+          target_commitish: ${{ github.sha }}
           draft: false
           prerelease: false
-
-      - name: Upload Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ${{ steps.vars.outputs.ZIP_NAME }}
-          asset_name: ${{ steps.vars.outputs.ZIP_NAME }}
-          asset_content_type: application/zip
+          files: ${{ steps.vars.outputs.ZIP_NAME }}
