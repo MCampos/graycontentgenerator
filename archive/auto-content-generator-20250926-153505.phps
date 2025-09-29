@@ -29,7 +29,7 @@ function get_trending_topics() {
 }
 
 function generate_article_gemini($category, $topics) {
-    $api_key = 'AIzaSyDCdM7qYJeYlWDdpCqRefX72_YCg5wpcjQ';
+    $api_key = 'xxxxx';
     $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$api_key}";
 
     // Convert the topics array into a formatted string for the prompt
@@ -127,7 +127,7 @@ EOD;
 }
 
 function generateArticleJson($prompt) {
-    $api_key = 'AIzaSyDCdM7qYJeYlWDdpCqRefX72_YCg5wpcjQ';
+    $api_key = 'xxxxxx';
     $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$api_key}";
 
     $data = array(
@@ -169,7 +169,7 @@ function generateArticleJson($prompt) {
 }
 
 function generateArticle($prompt) {
-    $api_key = 'AIzaSyDCdM7qYJeYlWDdpCqRefX72_YCg5wpcjQ';
+    $api_key = 'xxxxx';
     $url = "https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key={$api_key}";
 
     $data = array(
@@ -207,7 +207,7 @@ function generateArticle($prompt) {
     return $response['candidates'][0]['content']['parts'][0]['text'];
 }
 function searchPexelsImage($query) {
-    $apiKey = 'pWg8YRbLlOuNyQvSprkMKART8pEmgVPAUa6o0YWdKIwfynRyULlU2WvK';
+    $apiKey = 'xxxxxx';
     $url = "https://api.pexels.com/v1/search?query=" . urlencode($query) . "&per_page=1";
 
     $ch = curl_init();
